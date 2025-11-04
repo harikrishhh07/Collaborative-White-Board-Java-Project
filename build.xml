@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="CollaborativeWhiteboard" default="compile" basedir=".">
+    
+    <!-- Project properties -->
+    <property name="src.dir" value="."/>
+    <property name="build.dir" value="build"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="lib.dir" value="lib"/>
+    
+    <!-- Classpath -->
+    <path id="classpath">
+        <pathelement location="${classes.dir}"/>
+    </path>
+    
+    <!-- Clean target -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+    </target>
+    
+    <!-- Init target -->
+    <target name="init">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+    </target>
+    
+    <!-- Compile target -->
+    <target name="compile" depends="init">
+        <javac srcdir="${src.dir}" 
+               destdir="${classes.dir}" 
+               classpathref="classpath"
+               includeantruntime="false"
+               debug="true">
+            <include name="*.java"/>
+        </javac>
+        <echo message="Compilation completed successfully!"/>
+    </target>
+    
+    <!-- Run Registry Service -->
+    <target name="run-registry" depends="compile">
+        <java classname="RegistryServiceImpl" 
+              classpathref="classpath" 
+              fork="true">
+            <arg value="WhiteboardService"/>
+        </java>
+    </target>
+    
+    <!-- Run User Client -->
+    <target name="run-user" depends="compile">
+        <java classname="User" 
+              classpathref="classpath" 
+              fork="true">
+            <arg value="User1"/>
+            <arg value="#FF0000"/>
+            <arg value="localhost"/>
+            <arg value="WhiteboardService"/>
+        </java>
+    </target>
+    
+    <!-- Package target -->
+    <target name="package" depends="compile">
+        <jar destfile="${build.dir}/CollaborativeWhiteboard.jar" basedir="${classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="RegistryServiceImpl"/>
+            </manifest>
+        </jar>
+    </target>
+    
+    <!-- Clean and compile -->
+    <target name="rebuild" depends="clean,compile"/>
+    
+</project>
